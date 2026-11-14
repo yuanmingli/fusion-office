@@ -1,0 +1,17 @@
+{
+  "word": {
+    "label": "Word 文档",
+    "icon": "WordDocument.icns",
+    "extensions": ["doc", "docx", "docm", "dot", "dotx", "dotm"]
+  },
+  "excel": {
+    "label": "Excel 文档",
+    "icon": "ExcelDocument.icns",
+    "extensions": ["xls", "xlsx", "xlsm", "xlsb", "xlt", "xltx", "xltm", "xla", "xlam", "xlw"]
+  },
+  "powerpoint": {
+    "label": "PowerPoint 演示文稿",
+    "icon": "PowerPointDocument.icns",
+    "extensions": ["ppt", "pptx", "pptm", "pot", "potx", "potm", "pps", "ppsx", "ppsm", "ppa", "ppam", "sldx", "sldm"]
+  }
+}

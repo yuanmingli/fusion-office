@@ -1,0 +1,4 @@
+interface:
+  display_name: "Microsoft Office From Windows"
+  short_description: "维护 Mac 与 VMware Fusion 的 Office 文件共享、双击打开及图标"
+  default_prompt: "使用 $fusion-office 检查或维护 Mac 中双击文档调用 Windows Office 的完整方案。"

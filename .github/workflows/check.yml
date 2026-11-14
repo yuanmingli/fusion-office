@@ -1,0 +1,42 @@
+name: Check source and skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bridge behavior tests
+        run: python3 assets/fusion-office/test_bridge.py
+      - name: Typecheck launcher and icon utilities
+        run: |
+          xcrun swiftc -typecheck assets/fusion-office/Launcher.swift
+          for source in scripts/*.swift; do
+            xcrun swiftc -typecheck "$source"
+          done
+      - name: Check AppleScript syntax
+        run: osacompile -o "$RUNNER_TEMP/set-folder-icons.scpt" scripts/set-folder-icons.applescript
+      - name: Validate source metadata
+        run: |
+          python3 - <<'PY'
+          import json, plistlib
+          from pathlib import Path
+          root = Path('assets/fusion-office')
+          plistlib.loads((root / 'Info.template.plist').read_bytes())
+          catalog = json.loads((root / 'office-formats.json').read_text())
+          extensions = [ext for family in catalog.values() for ext in family['extensions']]
+          assert len(extensions) == 29 and len(set(extensions)) == 29
+          for family in catalog.values():
+              icon = root / 'icons' / family['icon']
+              assert icon.read_bytes().startswith(b'icns')
+          assert (Path('SKILL.md')).read_text().startswith('---\nname: fusion-office\n')
+          PY
