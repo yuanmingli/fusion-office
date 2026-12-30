@@ -4,6 +4,8 @@
 
 Finder 打开事件 → Swift 常驻启动器立即激活 Fusion → 从合并钥匙串读取凭据 → stdin 启动 Python → 动态获取 NAT 地址 → `vmrun` 进入 Windows 桌面会话 → PowerShell 建立 SMB 连接 → Office 打开同一 UNC 原文件。不复制文档到 Windows，不依赖 HGFS 共享文件夹 UI。
 
+Codex 代用户打开文件时使用 `scripts/open_with_fusion_office.py`，显式指定正式启动器；这样不依赖 Codex 客户端自己的默认文件关联，`.xlsb` 也会按 Excel 路由。Finder 双击仍使用 macOS 的 Launch Services 关联。
+
 | 文件 | 职责 |
 | --- | --- |
 | `Launcher.swift` | Cocoa 窗口、打开事件、钥匙串、配置、焦点及关联 |

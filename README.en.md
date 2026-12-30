@@ -46,6 +46,14 @@ Skill entry point: [SKILL.md](SKILL.md). Run this read-only installation check:
 python3 scripts/check_installation.py
 ```
 
+When Codex opens a document on the user's behalf, use the explicit launcher entry point instead of relying on the current client's default file association:
+
+```sh
+python3 scripts/open_with_fusion_office.py '/Users/username/Documents/file.xlsb'
+```
+
+This calls the installed application directly and routes `xlsb` to Excel. Finder's double-click association is unchanged.
+
 ## Build and install the launcher
 
 Run the following commands from the repository root. The build creates or reuses a local code-signing identity in the login Keychain. The private key stays on the Mac and must not be committed to GitHub.

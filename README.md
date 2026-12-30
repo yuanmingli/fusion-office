@@ -46,6 +46,14 @@ Skill 入口：[SKILL.md](SKILL.md)。只读安装检查：
 python3 scripts/check_installation.py
 ```
 
+如果由 Codex 代为打开文件，使用显式启动器入口，避免依赖当前客户端的默认文件关联：
+
+```sh
+python3 scripts/open_with_fusion_office.py '/Users/用户名/Documents/文件.xlsb'
+```
+
+这个入口直接指定本应用，`xlsb` 按 Excel 路由；Finder 中的双击关联不受影响。
+
 ## 构建并安装启动器
 
 下面命令在仓库根目录执行。构建会在登录钥匙串创建或复用本机代码签名身份；私钥留在本机，不要提交到 GitHub。

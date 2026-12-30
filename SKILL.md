@@ -14,6 +14,16 @@ description: 在 macOS 中配置、维护和排查 Microsoft Office From Windows
 - 了解已验证的边界：读取[验证范围](references/tested-behavior.md)，再核对当前机器，不把参考环境的历史记录当作当前诊断结论。
 - 图标问题：按[图标排查](references/troubleshooting.md#finder-图标)处理。系统接口返回正确图标不代表 Finder 实际显示正确。
 
+## 从 Codex 打开文件
+
+当 Codex 代用户打开本机文档时，使用显式应用入口，不要只调用 `open <文件>` 依赖当前客户端的默认关联：
+
+```sh
+python3 <skill目录>/scripts/open_with_fusion_office.py '/Users/用户名/Documents/文件.xlsb'
+```
+
+该入口直接指定正式启动器，立即返回并把文件交给 Windows Office；`xlsb` 会按 Excel 路由。Finder 中的双击行为仍由 macOS 文件关联控制，两条路径互不覆盖。
+
 ## 保持已验证行为
 
 - 正式应用为 `~/Applications/Microsoft Office From Windows.app`，标识 `local.ymli.fusion-office`。更新沿用本机固定签名、配置和钥匙串记录，不退回临时签名。
