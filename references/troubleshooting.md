@@ -14,7 +14,8 @@
 | --- | --- |
 | `Invalid user name or password for the guest OS` | 尚未进入共享认证阶段。核对 Windows 真实账户密码，而非 PIN、Mac 密码或 VM 加密密码；Microsoft 账户可能需要 `MicrosoftAccount\邮箱`。用密码实际登录一次，再通过本机窗口更新 |
 | `The specified guest user does not match the user currently logged in interactively` | `-interactive` 账户必须对应当前 Windows 桌面用户，不是任意管理员或服务账户；不要为绕过错误新建另一身份 |
-| `A specified logon session does not exist` | 区分是 SMB 凭据流程还是 vmrun 阶段；当前实现走 NAT 地址、明确 Mac 账户和 WNetAddConnection2，不依赖有问题的 `.local` 或 Windows 凭据弹窗 |
+| `A specified logon session does not exist` | 区分是 SMB 凭据流程还是 vmrun 阶段；当前实现走 NAT 地址、明确 Mac 账户和 PowerShell FileSystem provider，不依赖有问题的 `.local` 或 Windows 凭据弹窗 |
+| 双击文件后 PowerShell 长时间卡住 | 当前实现使用 `New-PSDrive -PSProvider FileSystem -Credential` 建立 SMB 连接，不再在每次请求执行 `Add-Type` 编译 C#。若仍然超过等待上限，按 VMware Tools、Windows 桌面会话和 SMB 错误分别排查，不要把等待窗口当成 Office 死锁 |
 | SMB 错误 86 | Windows 认证已经通过；检查 Mac“文件共享 → 选项”是否启用该账号及 Mac 登录密码，不要改 Windows 密码 |
 | SMB 错误 1219 | 仅断开到当前 Mac NAT 地址的冲突共享连接；不要用 `net use * /delete` 影响其他 NAS |
 | `.local` 返回 `127.0.0.1` | 不继续把它作为共享地址；从当前 Fusion NAT 配置动态读取 hostIp |

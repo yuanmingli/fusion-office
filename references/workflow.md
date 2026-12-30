@@ -8,7 +8,7 @@ Finder 打开事件 → Swift 常驻启动器立即激活 Fusion → 从合并�
 | --- | --- |
 | `Launcher.swift` | Cocoa 窗口、打开事件、钥匙串、配置、焦点及关联 |
 | `bridge.py` | NAT 地址、路径边界、共享、vmrun 和临时文件回收 |
-| `guest.ps1` | 桌面会话、WNetAddConnection2、Office 路径查找和启动 |
+| `guest.ps1` | 桌面会话、PowerShell FileSystem provider SMB 连接、Office 路径查找和启动 |
 | `office-formats.json` | 三类应用的后缀与图标映射，当前 29 种 |
 | `build.py` | 逐后缀生成类型声明、编译、固定签名及自检 |
 | `prepare_signer.py` | 首次创建本机签名身份；存在时复用 |
@@ -33,7 +33,7 @@ PIN 不等于账户密码；Microsoft 账户常使用 `MicrosoftAccount\邮箱`�
 
 ```sh
 python3 "$office_source/test_bridge.py"
-python3 "$office_source/build.py" --output "$office_staging/Microsoft Office From Windows.app" --version 1.4.0 --build 8
+python3 "$office_source/build.py" --output "$office_staging/Microsoft Office From Windows.app" --version 1.4.3 --build 11
 ```
 
 修改功能时递增 version/build。构建依赖 macOS Command Line Tools 的 Swift、系统 Python 和签名工具，首次构建会创建本机身份；只打包文档时不必重新构建或访问钥匙串。
@@ -61,7 +61,7 @@ python3 "$office_source/build.py" --output "$office_staging/Microsoft Office Fro
 
 扩展时修改统一 JSON，构建器优先使用系统 UTI，未知后缀使用稳定的 `local.ymli.fusion-office.<ext>`。运行相关路由测试和系统图标检查。用户未要求时，不把通用格式 CSV、TXT、PDF 等关联到本应用。
 
-Swift 向 Python 通过 stdin 传秘密，但 `vmrun` 的认证参数会出现在其进程参数中；不要宣称全链路从无参数密码，不记录其完整命令行。Mac SMB 密码通过 `WNetAddConnection2`，不进入 `net use` 参数。
+Swift 向 Python 通过 stdin 传秘密，但 `vmrun` 的认证参数会出现在其进程参数中；不要宣称全链路从无参数密码，不记录其完整命令行。Mac SMB 密码通过 PowerShell `New-PSDrive -Credential` 传入 FileSystem provider，不进入 `net use` 或 `cmd.exe` 参数。这样每次请求不再运行 `Add-Type` 编译 C# 网络连接代码，避免该编译阶段偶发拖慢 `vmrun runProgramInGuest`。
 
 桥接创建短期请求文件：Mac 端 `0600`，Windows 端使用认证用户临时目录，完成或失败都会尽力清理。不要把真实请求、响应、临时文件或已有配置打包；共享验证使用随机标记并在完成后删除。
 

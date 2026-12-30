@@ -52,7 +52,7 @@ python3 scripts/check_installation.py
 python3 assets/fusion-office/test_bridge.py
 python3 assets/fusion-office/build.py \
   --output "$PWD/work/staging/Microsoft Office From Windows.app" \
-  --version 1.4.0 --build 8
+  --version 1.4.3 --build 11
 ```
 
 把构建产物移到 `~/Applications/Microsoft Office From Windows.app`。已安装用户先备份 ZIP 并按[升级步骤](references/workflow.md#构建和升级)操作，保持同一签名；安装后移除展开的临时副本，避免“打开方式”出现多个版本。

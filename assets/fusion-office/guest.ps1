@@ -9,30 +9,20 @@ try {
         throw '接口没有进入已登录的 Windows 桌面会话。请使用正在登录 Windows 桌面的账户运行设置，并保持该用户登录。'
     }
 
-    # WNetAddConnection2 avoids putting the Mac account password on a net.exe command line.
-    Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public class FusionOfficeNetwork {
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    public struct NETRESOURCE {
-        public int dwScope, dwType, dwDisplayType, dwUsage;
-        public string lpLocalName, lpRemoteName, lpComment, lpProvider;
-    }
-    [DllImport("mpr.dll", CharSet = CharSet.Unicode)]
-    public static extern int WNetAddConnection2(ref NETRESOURCE resource, string password, string username, int flags);
-}
-'@
-    $resource = New-Object FusionOfficeNetwork+NETRESOURCE
-    $resource.dwType = 1
-    $resource.lpRemoteName = '\\' + $request.host + '\' + $request.share
-    $code = [FusionOfficeNetwork]::WNetAddConnection2([ref]$resource, $request.macPassword, $request.macUser, 0)
-    if ($code -ne 0) {
-        $detail = (New-Object ComponentModel.Win32Exception($code)).Message
-        if ($code -eq 1219) {
+    # Use PowerShell's built-in FileSystem provider. This avoids compiling C#
+    # with a C# type compilation on every request, which could make vmrun appear to hang.
+    $remote = '\\' + $request.host + '\' + $request.share
+    $secure = ConvertTo-SecureString $request.macPassword -AsPlainText -Force
+    $credential = New-Object System.Management.Automation.PSCredential($request.macUser, $secure)
+    $driveName = 'FO' + ([Guid]::NewGuid().ToString('N').Substring(0, 8))
+    try {
+        New-PSDrive -Name $driveName -PSProvider FileSystem -Root $remote -Credential $credential -Scope Global -ErrorAction Stop | Out-Null
+    } catch {
+        $detail = $_.Exception.Message
+        if ($detail -match '1219|Multiple connections|multiple connections') {
             throw "SMB 错误 1219：Windows 已用另一个账号连接这个 Mac。请在 Windows 断开到 $($request.host) 的旧共享连接后重试；不需要断开其他 NAS。"
         }
-        throw "Mac 文件共享登录失败（错误 $code）：$detail。请在 Mac 的文件共享 → 选项中，启用当前 Mac 账号的 Windows 文件共享，并核对 Mac 登录密码。"
+        throw "Mac 文件共享登录失败：$detail。请在 Mac 的文件共享 → 选项中，启用当前 Mac 账号的 Windows 文件共享，并核对 Mac 登录密码。"
     }
     $request.macPassword = $null
 
