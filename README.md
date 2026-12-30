@@ -1,5 +1,7 @@
 # fusion-office
 
+中文 | [English](README.en.md)
+
 在 Mac 中双击 Word、Excel、PowerPoint 文件，直接用 VMware Fusion 内的 Windows Office 打开和保存原文件。
 
 A Codex skill and macOS launcher for opening Mac documents in Windows Office through VMware Fusion. Files stay on the Mac; the guest edits them through SMB.
